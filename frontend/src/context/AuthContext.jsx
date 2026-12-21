@@ -51,6 +51,7 @@ export function AuthProvider({ children }) {
 
   async function login(email, password) {
     const data = await loginAPI(email, password)
+    setPermissionsLoaded(false)
     setToken(data.access_token)
   }
 
