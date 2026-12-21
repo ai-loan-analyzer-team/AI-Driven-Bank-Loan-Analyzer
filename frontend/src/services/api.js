@@ -1,0 +1,92 @@
+
+const API_URL = 'http://127.0.0.1:8000/api'
+
+export async function apiRequest(path, options = {}) {
+  const token = localStorage.getItem('accessToken')
+
+  const response = await fetch(`${API_URL}${path}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...options.headers,
+    },
+  })
+
+  const data = await response.json().catch(() => ({}))
+
+  if (!response.ok) {
+    throw new Error(data.detail || 'Something went wrong')
+  }
+
+  return data
+}
+
+export async function login(email, password) {
+  const data = await apiRequest('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, password }),
+  })
+
+  localStorage.setItem('accessToken', data.access_token)
+  return data
+}
+
+export async function logout() {
+  try {
+    await apiRequest('/auth/logout', {
+      method: 'POST',
+    })
+  } finally {
+    localStorage.removeItem('accessToken')
+  }
+}
+
+export function getStaff() {
+  return apiRequest('/staff/')
+}
+
+export function getRoles() {
+  return apiRequest('/roles/')
+}
+
+export function getPermissions() {
+  return apiRequest('/roles/permissions')
+}
+
+export function getMyPermissions() {
+  return apiRequest('/roles/my-permissions')
+}
+
+export function createStaff(staff) {
+  return apiRequest('/staff/', {
+    method: 'POST',
+    body: JSON.stringify(staff),
+  })
+}
+
+export function updateStaff(id, staff) {
+  return apiRequest(`/staff/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(staff),
+  })
+}
+
+export function activateStaff(id) {
+  return apiRequest(`/staff/${id}/activate`, {
+    method: 'PATCH',
+  })
+}
+
+export function deactivateStaff(id) {
+  return apiRequest(`/staff/${id}/deactivate`, {
+    method: 'PATCH',
+  })
+}
+
+export function assignRole(user_id, role_id) {
+  return apiRequest('/roles/assign', {
+    method: 'POST',
+    body: JSON.stringify({ user_id, role_id }),
+  })
+}

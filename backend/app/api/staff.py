@@ -5,6 +5,7 @@ from backend.app.db.session import get_db
 from backend.app.core.dependencies import require_permission
 from backend.app.schemas.staff import StaffCreate, StaffUpdate, StaffResponse
 from backend.app.services.staff_service import (
+    get_all_staff,
     create_staff,
     update_staff,
     change_staff_status
@@ -12,6 +13,12 @@ from backend.app.services.staff_service import (
 
 router = APIRouter(prefix="/api/staff", tags=["Staff Management"])
 
+@router.get("/", response_model=list[StaffResponse])
+def list_staff(
+    current_user: int = Depends(require_permission("manage_staff")),
+    db: Session = Depends(get_db)
+):
+    return get_all_staff(db)
 
 @router.post("/", response_model=StaffResponse, status_code=201)
 def add_staff(
