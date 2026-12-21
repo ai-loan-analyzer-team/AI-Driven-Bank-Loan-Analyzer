@@ -3,6 +3,17 @@ from sqlalchemy.orm import Session
 
 from backend.app.core.security import hash_password
 
+def get_all_staff(db: Session):
+    result = db.execute(
+        text("""
+            SELECT id, full_name, email, role_id, is_active
+            FROM users
+            WHERE role_id IN (2, 3)
+            ORDER BY id
+        """)
+    ).mappings().all()
+
+    return [dict(user) for user in result]
 
 def create_staff(db: Session, data):
     role = db.execute(
