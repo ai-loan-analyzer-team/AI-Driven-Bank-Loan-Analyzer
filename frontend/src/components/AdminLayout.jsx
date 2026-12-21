@@ -17,7 +17,7 @@ function BankLogo() {
 }
 
 function AdminLayout() {
-  const { logout } = useAuth()
+  const { logout, permissions } = useAuth()
   const navigate = useNavigate()
 
   async function handleLogout() {
@@ -44,20 +44,26 @@ function AdminLayout() {
         <p className="sidebar-label">MAIN MENU</p>
 
         <nav className="admin-navigation">
-          <NavLink to="/dashboard" className="admin-nav-link">
-            <span className="nav-icon">▦</span>
-            Dashboard
-          </NavLink>
+          {permissions.includes('view_loan_applications') && (
+            <NavLink to="/dashboard" className="admin-nav-link">
+              <span className="nav-icon">▦</span>
+              Dashboard
+            </NavLink>
+          )}
 
-          <NavLink to="/staff" className="admin-nav-link">
-            <span className="nav-icon">♙</span>
-            Staff Management
-          </NavLink>
+          {permissions.includes('manage_staff') && (
+            <NavLink to="/staff" className="admin-nav-link">
+              <span className="nav-icon">♙</span>
+              Staff Management
+            </NavLink>
+          )}
 
-          <NavLink to="/audit" className="admin-nav-link">
-            <span className="nav-icon">▤</span>
-            Audit Records
-          </NavLink>
+          {permissions.includes('view_reports') && (
+            <NavLink to="/audit" className="admin-nav-link">
+              <span className="nav-icon">▤</span>
+              Audit Records
+            </NavLink>
+          )}
         </nav>
 
         <div className="sidebar-footer">
@@ -69,11 +75,11 @@ function AdminLayout() {
 
       <div className="admin-main">
         <header className="admin-header">
-          <h2>Administrator Portal</h2>
+          <h2>Bank Portal</h2>
 
           <div className="admin-header-right">
-            <div className="admin-avatar">AD</div>
-            <span className="admin-name">Administrator</span>
+            <div className="admin-avatar">US</div>
+            <span className="admin-name">User</span>
 
             <button className="admin-logout" onClick={handleLogout}>
               Logout <span>↗</span>
