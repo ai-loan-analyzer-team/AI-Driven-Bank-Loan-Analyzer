@@ -1,26 +1,12 @@
-# 🏦 AI-Driven Bank Loan Analyzer with Guarantor
+# 🏦 AI-Driven Bank Loan Analyzer
 
-```{=html}
-<p align="center">
-```
-`<strong>`{=html}An intelligent, secure, and organized platform for
-supporting bank loan application review.`</strong>`{=html}
-```{=html}
-</p>
-```
-```{=html}
-<p align="center">
-```
-`<img alt="Project" src="https://img.shields.io/badge/Project-Final%20Year%20Project-2563EB?style=for-the-badge">`{=html}
-`<img alt="Status" src="https://img.shields.io/badge/Status-Under%20Development-F59E0B?style=for-the-badge">`{=html}
-`<img alt="Backend" src="https://img.shields.io/badge/Backend-FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white">`{=html}
-`<img alt="Frontend" src="https://img.shields.io/badge/Frontend-React-61DAFB?style=for-the-badge&logo=react&logoColor=black">`{=html}
-`<img alt="Database" src="https://img.shields.io/badge/Database-PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white">`{=html}
-```{=html}
-</p>
-```
+An AI-assisted bank loan analysis system designed to help bank staff
+review loan applications, organize applicant and guarantor information,
+and support more consistent lending decisions.
 
-------------------------------------------------------------------------
+> **Project status:** Final Year Project --- under development. Features
+> listed as planned or in progress are not presented as completed
+> functionality.
 
 ## 📌 Project Overview
 
