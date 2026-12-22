@@ -1,88 +1,132 @@
-# AI-Driven Bank Loan Analyzer with Guarantor
+# 🏦 AI-Driven Bank Loan Analyzer with Guarantor
 
-An AI-assisted bank loan analysis system designed to help bank staff
-review loan applications, organize applicant and guarantor information,
-and support more consistent lending decisions.
+```{=html}
+<p align="center">
+```
+`<strong>`{=html}An intelligent, secure, and organized platform for
+supporting bank loan application review.`</strong>`{=html}
+```{=html}
+</p>
+```
+```{=html}
+<p align="center">
+```
+`<img alt="Project" src="https://img.shields.io/badge/Project-Final%20Year%20Project-2563EB?style=for-the-badge">`{=html}
+`<img alt="Status" src="https://img.shields.io/badge/Status-Under%20Development-F59E0B?style=for-the-badge">`{=html}
+`<img alt="Backend" src="https://img.shields.io/badge/Backend-FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white">`{=html}
+`<img alt="Frontend" src="https://img.shields.io/badge/Frontend-React-61DAFB?style=for-the-badge&logo=react&logoColor=black">`{=html}
+`<img alt="Database" src="https://img.shields.io/badge/Database-PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white">`{=html}
+```{=html}
+</p>
+```
 
-> **Project status:** Final Year Project --- under development. Features
-> listed as planned or in progress are not presented as completed
-> functionality.
+------------------------------------------------------------------------
 
-## Overview
+## 📌 Project Overview
 
-The **AI-Driven Bank Loan Analyzer with Guarantor** aims to provide a
-centralized platform for managing loan applications and supporting their
-assessment. Applicants will be able to submit loan information and track
-application status, while authorized bank staff will be able to review
-applications through a web dashboard.
+The **AI-Driven Bank Loan Analyzer with Guarantor** is a Final Year
+Project focused on improving the organization and review of bank loan
+applications through a centralized digital platform and AI-assisted
+analysis.
 
-The system is intended to support several loan categories, including:
+The system is being developed for two main user groups:
 
--   House construction
--   Home purchase
--   Car financing
--   Personal loans
--   Business loans(startup)
+-   **Applicants:** submit loan-related information and documents, and
+    track application progress.
+-   **Bank staff:** review applications, examine applicant and guarantor
+    information, and use authorized dashboard features to support the
+    loan assessment process.
 
-The analyzer is designed as a decision-support system. Its AI-generated
-results are intended to assist bank officers; final lending decisions
-remain with authorized bank personnel.
+The platform is intended to support bank officers with structured
+information and AI-generated insights. **It does not make automatic loan
+approval or rejection decisions.** Final decisions remain with
+authorized bank personnel.
 
-## Main Objectives
+## 🎯 Project Objectives
 
--   Organize loan applications and related documents in one system.
--   Maintain applicant and guarantor information.
--   Provide secure, role-based access for bank staff.
--   Help identify inconsistencies in submitted financial information.
--   Use AI/ML techniques to support document review and repayment-risk
-    assessment.
--   Allow applicants to track the progress of their applications.
+-   Digitize and organize the loan application review process.
+-   Maintain applicant, guarantor, and loan application information.
+-   Provide secure access based on staff roles and permissions.
+-   Support document collection and document review.
+-   Help identify possible inconsistencies in financial information.
+-   Explore AI/ML techniques for financial analysis and repayment-risk
+    support.
+-   Give applicants a way to follow the progress of their applications.
 
-## Planned System Features
+## ✨ Key System Modules
 
-### Authentication and Access Management
+### 🔐 1. Authentication & Access Management
 
 -   Staff login and logout.
 -   Role-based access for Administrators and Loan Officers.
--   Permission-based access to protected pages and APIs.
+-   Permission-based protection for pages and APIs.
 -   Failed-login attempt tracking and temporary account lockout.
--   Staff account and role management by authorized administrators.
+-   Administrator management of staff accounts and roles.
 
-### Loan Application Management
+### 📄 2. Loan Application Management
 
--   Support for different loan types.
--   Applicant and guarantor information management.
--   Loan application review and status tracking.
--   Document upload and checklist-based document review.
+The planned loan categories include:
 
-### AI-Assisted Analysis
+-   🏠 House construction
+-   🏡 Home purchase
+-   🚗 Car financing
+-   👤 Personal loans
+-   🏢 Business loans
 
-The following AI capabilities are part of the project scope and may be
-implemented incrementally:
+The application workflow is intended to support applicant details,
+guarantor information, document submission, application review, and
+status tracking.
 
--   **Document processing:** OCR and text extraction from uploaded
-    documents.
--   **Transaction categorization:** Identify transaction types such as
-    salary, business income, expenses, transfers, and instalments.
--   **Income discrepancy detection:** Highlight differences between
-    declared income and information extracted from bank statements.
--   **Anomaly detection:** Identify unusual patterns that may need
-    further review.
--   **Repayment-risk assessment:** Explore machine-learning models to
-    estimate repayment risk.
--   **Guideline assistant:** A retrieval-augmented generation (RAG)
-    assistant to answer questions using approved loan-guideline
-    documents.
--   **Agentic workflow support:** Use workflow orchestration to assist
-    with document checks and preparation of review summaries.
+### 🤝 3. Guarantor Information
 
-AI outputs are intended for decision support only and must be reviewed
-by authorized staff.
+The system is designed to collect and organize guarantor details
+alongside the applicant's loan information, helping authorized staff
+review the supporting information associated with an application.
 
-## Technology Stack
+### 🤖 4. AI-Assisted Financial Analysis
+
+The project scope includes the following AI capabilities, which are
+being developed or evaluated incrementally:
 
   -----------------------------------------------------------------------
-  Area                                Technologies
+  AI capability                       Purpose
+  ----------------------------------- -----------------------------------
+  📷 OCR & document extraction        Extract relevant text and
+                                      information from uploaded
+                                      documents.
+
+  💳 Transaction categorization       Categorize transactions such as
+                                      salary, business income, expenses,
+                                      transfers, and instalments.
+
+  🔎 Income discrepancy detection     Highlight differences between
+                                      declared income and information
+                                      found in bank statements.
+
+  🚩 Anomaly detection                Identify unusual financial patterns
+                                      for further review.
+
+  📊 Repayment-risk assessment        Explore ML models to estimate
+                                      repayment risk and support officer
+                                      review.
+
+  💬 Loan guideline assistant         Use retrieval-augmented generation
+                                      (RAG) to answer questions from
+                                      approved loan-guideline documents.
+
+  🧩 Agentic workflow support         Explore workflows for document
+                                      checking and preparation of
+                                      application review summaries.
+  -----------------------------------------------------------------------
+
+> **Responsible AI:** AI-generated results are intended to support human
+> review. They are not a substitute for verification by bank staff and
+> do not automatically approve or reject applications.
+
+## 🧰 Technology Stack
+
+  -----------------------------------------------------------------------
+  Component                           Technology
   ----------------------------------- -----------------------------------
   Frontend                            React, JavaScript, CSS
 
@@ -90,68 +134,101 @@ by authorized staff.
 
   Database                            PostgreSQL
 
-  API                                 REST API
+  API communication                   REST API
 
   Authentication                      Token-based authentication and
                                       role-based permissions
 
-  AI/ML (planned/in progress)         Python, Pandas, NumPy, scikit-learn
+  Data processing                     Pandas, NumPy
 
-  Document processing (planned/in     OCR and text extraction tools
-  progress)                           
+  Machine learning                    scikit-learn
 
-  RAG / agentic workflows (planned/in RAG libraries and LangGraph
-  progress)                           
+  Document processing                 OCR and text-extraction tools
+
+  RAG and agentic workflows           RAG libraries and LangGraph
   -----------------------------------------------------------------------
 
-The exact tools and versions may change during development.
+*Some AI tools and components are planned or under evaluation. The stack
+may change as development progresses.*
 
-## Project Structure
+## 🏗️ System Architecture
 
-The repository currently separates the frontend and backend:
+The project follows a client-server approach with separate frontend and
+backend components.
+
+``` text
+                  👤 System Users
+                        |
+             +----------+----------+
+             |                     |
+       🌐 Web Dashboard       📱 Applicant App
+             |                     |
+             +----------+----------+
+                        |
+                  🔗 REST APIs
+                        |
+                 ⚙️ FastAPI Backend
+                        |
+          +-------------+-------------+
+          |             |             |
+      🔐 Auth       📄 Loan       🤖 AI/ML
+      & Access      Services      Services
+          |             |             |
+          +-------------+-------------+
+                        |
+                 🗄️ PostgreSQL
+```
+
+This is a high-level conceptual view. The final architecture may evolve
+as modules are implemented.
+
+## 📁 Repository Structure
 
 ``` text
 AI-Driven-Bank-Loan-Analyzer/
+│
 ├── backend/
 │   └── app/
-│       ├── api/
-│       ├── core/
-│       ├── db/
-│       ├── schemas/
-│       └── services/
+│       ├── api/             # API routes
+│       ├── core/            # Core security and dependencies
+│       ├── db/              # Database configuration
+│       ├── schemas/         # Request and response schemas
+│       └── services/        # Application business logic
+│
 ├── frontend/
 │   └── src/
-│       ├── components/
-│       ├── context/
-│       └── services/
+│       ├── components/      # Reusable UI components
+│       ├── context/         # Shared application state
+│       └── services/        # API communication
+│
 ├── .gitignore
 └── README.md
 ```
 
-The structure may expand as additional modules are developed.
+*Additional folders and modules may be added as the project grows.*
 
-## Getting Started
+## 🚀 Getting Started
 
-### Prerequisites
+### 📋 Prerequisites
 
-Install the following tools before running the project:
+Make sure you have the following installed:
 
--   Python (a version supported by the backend dependencies)
--   Node.js and npm
--   PostgreSQL
--   Git
+-   [Python](https://www.python.org/)
+-   [Node.js and npm](https://nodejs.org/)
+-   [PostgreSQL](https://www.postgresql.org/)
+-   [Git](https://git-scm.com/)
 
-### 1. Clone the repository
+### 1️⃣ Clone the repository
 
 ``` bash
 git clone https://github.com/Momnaaa/AI-Driven-Bank-Loan-Analyzer.git
 cd AI-Driven-Bank-Loan-Analyzer
 ```
 
-### 2. Configure the backend environment
+### 2️⃣ Configure environment variables
 
-Create `backend/.env` and add your local PostgreSQL and authentication
-settings:
+Create a `backend/.env` file and add your local database and
+authentication settings:
 
 ``` env
 DB_HOST=localhost
@@ -160,43 +237,42 @@ DB_NAME=bank_loan_analyzer
 DB_USER=your_postgres_username
 DB_PASSWORD=your_postgres_password
 
-JWT_SECRET=generate_a_private_random_secret
+JWT_SECRET=your_private_random_secret
 JWT_ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=30
 ```
 
-Use your own local database credentials and a newly generated secret.
-**Never commit `.env` files, database passwords, API keys, or JWT
-secrets to GitHub.**
+🔒 **Security reminder:** Use your own local credentials and generate a
+private random JWT secret. Never commit `.env` files, passwords, API
+keys, or secret tokens to GitHub.
 
-### 3. Set up the backend
+### 3️⃣ Set up the backend
 
-From the project root, create and activate a virtual environment:
+From the project root, create a virtual environment:
 
 ``` bash
 python -m venv .venv
 ```
 
-Windows PowerShell:
+Activate it in Windows PowerShell:
 
 ``` powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-Install the backend dependencies using the dependency file available in
-the repository. For example, if the project contains `requirements.txt`:
+Install dependencies using the dependency file included in the
+repository. For example, if the backend has a `requirements.txt` file:
 
 ``` bash
 pip install -r backend/requirements.txt
 ```
 
-Start the FastAPI application using the entry point configured in the
-project. The exact command depends on the repository's application entry
-point.
+Start the FastAPI application using the entry point and command
+configured in the repository.
 
-### 4. Set up the frontend
+### 4️⃣ Set up the frontend
 
-Open a second terminal:
+Open another terminal:
 
 ``` bash
 cd frontend
@@ -204,50 +280,73 @@ npm install
 npm run dev
 ```
 
-Use the local URL printed by Vite in the terminal to open the frontend.
+Open the local development URL shown in the terminal.
 
-> **Note:** Setup commands may need adjustment to match the dependency
-> files and application entry point in the latest repository version.
+> ℹ️ **Setup note:** The exact dependency-file path and backend start
+> command should be checked against the current repository. These
+> instructions may need adjustment as the project structure develops.
 
-## Testing
+## 🧪 Testing & Quality Assurance
 
-Testing is being carried out alongside development. Sprint 1 includes
-authentication and access-management scenarios such as:
+Testing is performed alongside implementation. Sprint 1 includes test
+scenarios for authentication and access management, such as:
 
--   Successful login with valid credentials.
--   Rejection of invalid credentials.
--   Failed-login attempt tracking and temporary account lockout.
--   Login attempts during account lockout.
--   Logout and session invalidation.
--   Role-based access to protected pages and APIs.
--   Staff account and role administration.
+-   ✅ Successful login with valid credentials.
+-   ✅ Rejection of invalid login credentials.
+-   🔐 Failed-login attempt tracking and temporary account lockout.
+-   🔐 Login attempts during the lockout period.
+-   🚪 Logout and session invalidation.
+-   🛡️ Role-based access to protected pages and APIs.
+-   👥 Staff account and role administration.
 
-Test cases are recorded with their execution results. A test is marked
-as passed only when the expected behavior has been verified.
+Test execution results are documented in the project's extended test
+cases. A scenario should be marked **Passed** only after its expected
+behavior has been verified. Partially verified scenarios should remain
+clearly identified as pending or partially passed.
 
-## Security and Data Handling
+## 🛡️ Security, Privacy & Responsible Data Use
 
--   Keep secrets and credentials in environment variables.
--   Use role-based access control for protected functionality.
--   Restrict access to applicant and guarantor information.
+-   Store credentials and secrets in environment variables.
+-   Apply role-based access control to protected functionality.
+-   Limit access to applicant and guarantor information to authorized
+    users.
 -   Use synthetic or fictional data for development and demonstrations
-    unless proper authorization is obtained for other data.
--   Treat AI results as supporting information, not automatic loan
-    approval or rejection.
+    unless other data is properly authorized.
+-   Protect sensitive information and avoid committing private data to
+    the repository.
+-   Treat AI outputs as decision-support information requiring human
+    review.
 
-## Project Scope and Limitations
+## ⚠️ Project Scope & Limitations
 
-This is an academic Final Year Project under development. It is not a
-production banking platform and is not connected to NADRA, private bank
-systems, or credit bureaus. Any sample data used for development and
-testing should be fictional or synthetic.
+This repository contains an academic Final Year Project that is **under
+development**. It is not a production banking platform and is not
+connected to NADRA, private bank systems, or credit bureaus.
 
-## Contributors
+Some AI capabilities described above are part of the project scope and
+may still be planned, under development, or under evaluation. The README
+will be updated as these modules are implemented and tested.
 
-Add the names and responsibilities of all project team members here.
+## 👩‍💻 Contributors
 
-## License
+Add the project team members and their responsibilities here.
 
-This project is developed for academic purposes. Add a license here if
-the team decides to distribute the project under a specific open-source
-license.
+  Team member    Responsibility
+  -------------- --------------------------------------------
+  Project team   Analysis, design, development, and testing
+
+## 📚 Academic Project
+
+Developed as a **BS Software Engineering Final Year Project**.
+
+------------------------------------------------------------------------
+
+```{=html}
+<p align="center">
+```
+`<strong>`{=html}🏦 AI-Driven Bank Loan Analyzer with
+Guarantor`</strong>`{=html}`<br>`{=html} `<sub>`{=html}Smarter analysis.
+Structured reviews. Human-led decisions.`</sub>`{=html}
+```{=html}
+</p>
+```
