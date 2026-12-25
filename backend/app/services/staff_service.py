@@ -6,15 +6,21 @@ from backend.app.core.security import hash_password
 def get_all_staff(db: Session):
     result = db.execute(
         text("""
-            SELECT id, full_name, email, role_id, is_active
+            SELECT
+                users.id,
+                users.full_name,
+                users.email,
+                users.role_id,
+                roles.name AS role_name,
+                users.is_active
             FROM users
-            WHERE role_id IN (2, 3)
-            ORDER BY id
+            JOIN roles ON users.role_id = roles.id
+            WHERE users.role_id IN (2, 3)
+            ORDER BY users.id
         """)
     ).mappings().all()
 
     return [dict(user) for user in result]
-
 def create_staff(db: Session, data):
     role = db.execute(
         text("SELECT id FROM roles WHERE id = :role_id AND id IN (2, 3)"),

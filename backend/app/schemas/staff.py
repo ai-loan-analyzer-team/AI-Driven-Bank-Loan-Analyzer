@@ -19,4 +19,5 @@ class StaffResponse(BaseModel):
     full_name: str
     email: str
     role_id: int
+    role_name: str
     is_active: bool
