@@ -100,6 +100,13 @@ function StaffForm() {
       return
     }
 
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+    if (!emailPattern.test(formData.email.trim())) {
+      setError('Please enter a valid email address.')
+      return
+    }
+
     if (!formData.role_id) {
       setError('Please select a role.')
       return
