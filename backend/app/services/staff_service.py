@@ -1,7 +1,10 @@
+
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from backend.app.core.security import hash_password
+from backend.app.services.activity_service import log_activity
+
 
 def get_all_staff(db: Session):
     result = db.execute(
@@ -21,6 +24,8 @@ def get_all_staff(db: Session):
     ).mappings().all()
 
     return [dict(user) for user in result]
+
+
 def create_staff(db: Session, data):
     role = db.execute(
         text("SELECT id FROM roles WHERE id = :role_id AND id IN (2, 3)"),
@@ -59,12 +64,12 @@ def create_staff(db: Session, data):
     return True, dict(result)
 
 
-def update_staff(db: Session, user_id: int, data):
+def update_staff(db: Session, user_id: int, data, actor_id: int):
     user = db.execute(
         text("""
-    SELECT id FROM users
-    WHERE id = :user_id AND role_id IN (2, 3)
-"""),
+            SELECT id FROM users
+            WHERE id = :user_id AND role_id IN (2, 3)
+        """),
         {"user_id": user_id}
     ).first()
 
@@ -109,6 +114,15 @@ def update_staff(db: Session, user_id: int, data):
         }
     )
 
+    # Record successful staff update activity
+    log_activity(
+        db,
+        user_id=actor_id,
+        action="UPDATE_STAFF",
+        object_type="STAFF",
+        object_id=user_id
+    )
+
     db.commit()
 
     return True, "Staff account updated successfully"
@@ -117,9 +131,9 @@ def update_staff(db: Session, user_id: int, data):
 def change_staff_status(db: Session, user_id: int, is_active: bool):
     user = db.execute(
         text("""
-    SELECT id FROM users
-    WHERE id = :user_id AND role_id IN (2, 3)
-"""),
+            SELECT id FROM users
+            WHERE id = :user_id AND role_id IN (2, 3)
+        """),
         {"user_id": user_id}
     ).first()
 
@@ -138,6 +152,7 @@ def change_staff_status(db: Session, user_id: int, is_active: bool):
             "user_id": user_id
         }
     )
+
     if not is_active:
         db.execute(
             text("""
@@ -148,7 +163,7 @@ def change_staff_status(db: Session, user_id: int, is_active: bool):
             """),
             {"user_id": user_id}
         )
-    
+
     db.commit()
 
     return True, "Staff account status updated successfully"

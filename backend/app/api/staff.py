@@ -41,7 +41,12 @@ def edit_staff(
     current_user: int = Depends(require_permission("manage_staff")),
     db: Session = Depends(get_db)
 ):
-    success, result = update_staff(db, user_id, data)
+    success, result = update_staff(
+        db,
+        user_id,
+        data,
+        actor_id=current_user
+    )
 
     if not success:
         status_code = 404 if result == "Staff account not found" else 400

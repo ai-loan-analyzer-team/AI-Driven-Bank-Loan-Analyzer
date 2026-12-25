@@ -9,6 +9,7 @@ from backend.app.core.security import (
     verify_password,
     create_access_token
 )
+from backend.app.services.activity_service import log_activity
 
 
 def login_user(db: Session, email: str, password: str):
@@ -103,6 +104,15 @@ def login_user(db: Session, email: str, password: str):
             "token_hash": token_hash,
             "expires_at": now + timedelta(minutes=30)
         }
+    )
+
+    # Record successful login activity
+    log_activity(
+        db,
+        user_id=result["id"],
+        action="LOGIN",
+        object_type="USER",
+        object_id=result["id"]
     )
 
     db.commit()
