@@ -64,3 +64,16 @@ CREATE TABLE sessions (
         REFERENCES users(id)
         ON DELETE CASCADE
 );
+
+CREATE TABLE activity_records (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT,
+    action VARCHAR(100) NOT NULL,
+    object_type VARCHAR(100),
+    object_id BIGINT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+    FOREIGN KEY (user_id)
+        REFERENCES users(id)
+        ON DELETE SET NULL
+);
