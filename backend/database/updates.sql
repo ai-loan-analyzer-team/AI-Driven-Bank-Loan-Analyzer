@@ -26,3 +26,23 @@ CREATE TRIGGER trg_users_updated_at
 BEFORE UPDATE ON users
 FOR EACH ROW
 EXECUTE FUNCTION update_users_updated_at();
+-- Activity records table
+CREATE TABLE IF NOT EXISTS activity_records (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT,
+    action VARCHAR(100) NOT NULL,
+    object_type VARCHAR(100),
+    object_id BIGINT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+    FOREIGN KEY (user_id)
+        REFERENCES users(id)
+        ON DELETE SET NULL
+);
+
+-- Activity records indexes
+CREATE INDEX IF NOT EXISTS idx_activity_records_user_id
+ON activity_records(user_id);
+
+CREATE INDEX IF NOT EXISTS idx_activity_records_created_at
+ON activity_records(created_at);
