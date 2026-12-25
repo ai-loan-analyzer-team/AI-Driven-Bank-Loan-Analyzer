@@ -60,10 +60,11 @@ def test_TID1_successful_login(monkeypatch):
     }
 
     db = FakeDB([
-        FakeResult(row=user),
-        FakeResult(),
-        FakeResult()
-    ])
+    FakeResult(row=user),
+    FakeResult(),
+    FakeResult(),
+    FakeResult()
+])
 
     monkeypatch.setattr(auth_service, "verify_password", lambda p, h: True)
     monkeypatch.setattr(auth_service, "create_access_token", lambda uid: "test_token")
@@ -76,7 +77,13 @@ def test_TID1_successful_login(monkeypatch):
     assert result["access_token"] == "test_token"
     assert result["token_type"] == "bearer"
     assert db.committed is True
-    assert len(db.calls) == 3
+    assert len(db.calls) == 4
+
+    # Verify successful login activity
+    assert db.calls[3]["user_id"] == 1
+    assert db.calls[3]["action"] == "LOGIN"
+    assert db.calls[3]["object_type"] == "USER"
+    assert db.calls[3]["object_id"] == 1
 
 
 def test_TID2_invalid_password_increases_attempts(monkeypatch):
