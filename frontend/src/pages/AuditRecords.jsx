@@ -1,154 +1,174 @@
 
 import { useEffect, useMemo, useState } from 'react'
+import { getAuditRecords } from '../services/api'
 import './AuditRecords.css'
 
-const auditData = [
-  {
-    id: 1,
-    user: 'Administrator',
-    activity: 'Login',
-    description: 'Administrator logged into the system',
-    ip: '192.168.1.101',
-    date: 'Nov 26, 2026 09:42 AM',
-    status: 'Success',
-  },
-  {
-    id: 2,
-    user: 'Ahmed Khan',
-    activity: 'Application',
-    description: 'Viewed loan application details',
-    ip: '192.168.1.105',
-    date: 'Nov 26, 2026 09:18 AM',
-    status: 'Success',
-  },
-  {
-    id: 3,
-    user: 'Sarah Malik',
-    activity: 'Analysis',
-    description: 'Generated applicant risk analysis report',
-    ip: '192.168.1.108',
-    date: 'Nov 26, 2026 08:56 AM',
-    status: 'Success',
-  },
-  {
-    id: 4,
-    user: 'Usman Ali',
-    activity: 'Staff Management',
-    description: 'Updated staff account information',
-    ip: '192.168.1.112',
-    date: 'Nov 25, 2026 04:35 PM',
-    status: 'Success',
-  },
-  {
-    id: 5,
-    user: 'Ahmed Khan',
-    activity: 'Document',
-    description: 'Reviewed applicant uploaded documents',
-    ip: '192.168.1.105',
-    date: 'Nov 25, 2026 03:12 PM',
-    status: 'Success',
-  },
-  {
-    id: 6,
-    user: 'Sarah Malik',
-    activity: 'Login',
-    description: 'Failed login attempt due to incorrect password',
-    ip: '192.168.1.108',
-    date: 'Nov 25, 2026 02:48 PM',
-    status: 'Failed',
-  },
-]
+const ACTION_OPTIONS = ['LOGIN', 'UPDATE_STAFF']
+const RECORDS_PER_PAGE = 5
+
+function formatDate(dateValue) {
+  if (!dateValue) return '—'
+
+  const date = new Date(dateValue)
+
+  if (Number.isNaN(date.getTime())) return '—'
+
+  return date.toLocaleString()
+}
+
+function formatAction(action) {
+  return action
+    ? action.replaceAll('_', ' ').toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase())
+    : '—'
+}
 
 function AuditRecords() {
-  const [search, setSearch] = useState('')
-  const [activityFilter, setActivityFilter] = useState('All Activities')
-  const [userFilter, setUserFilter] = useState('All Users')
-  const [statusFilter, setStatusFilter] = useState('All Status')
+  const [records, setRecords] = useState([])
+  const [userId, setUserId] = useState('')
+  const [action, setAction] = useState('')
+  const [startDate, setStartDate] = useState('')
+  const [endDate, setEndDate] = useState('')
+
+  const [appliedFilters, setAppliedFilters] = useState({})
   const [currentPage, setCurrentPage] = useState(1)
-  const recordsPerPage = 5
-  const [fromDate, setFromDate] = useState('')
-  const [toDate, setToDate] = useState('')
-  const [appliedFromDate, setAppliedFromDate] = useState('')
-  const [appliedToDate, setAppliedToDate] = useState('')
 
-  const filteredRecords = useMemo(() => {
-    return auditData.filter((record) => {
-      const searchMatch =
-        record.user.toLowerCase().includes(search.toLowerCase()) ||
-        record.description.toLowerCase().includes(search.toLowerCase()) ||
-        record.ip.includes(search)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [validationError, setValidationError] = useState('')
 
-      const activityMatch =
-        activityFilter === 'All Activities' ||
-        record.activity === activityFilter
+  useEffect(() => {
+    let active = true
 
-      const userMatch =
-        userFilter === 'All Users' || record.user === userFilter
+    async function loadRecords() {
+      setLoading(true)
+      setError('')
 
-      const statusMatch =
-        statusFilter === 'All Status' || record.status === statusFilter
-        const recordDate = new Date(record.date)
+      try {
+        const data = await getAuditRecords(appliedFilters)
 
-        const fromMatch =
-         !appliedFromDate || recordDate >= new Date(`${appliedFromDate}T00:00:00`)
+        if (active) {
+          setRecords(data)
+          setCurrentPage(1)
+        }
+      } catch (err) {
+        if (active) {
+          setError(err.message || 'Unable to load audit records.')
+          setRecords([])
+        }
+      } finally {
+        if (active) {
+          setLoading(false)
+        }
+      }
+    }
 
-        const toMatch =
-         !appliedToDate || recordDate <= new Date(`${appliedToDate}T23:59:59`)
+    loadRecords()
 
-      return searchMatch && activityMatch && userMatch && statusMatch && fromMatch && toMatch
-    })
-  }, [search, activityFilter, userFilter, statusFilter, appliedFromDate, appliedToDate])
-  const totalPages = Math.ceil(filteredRecords.length / recordsPerPage)
+    return () => {
+      active = false
+    }
+  }, [appliedFilters])
 
-const paginatedRecords = filteredRecords.slice(
-  (currentPage - 1) * recordsPerPage,
-  currentPage * recordsPerPage
-)
-useEffect(() => {
-  setCurrentPage(1)
-}, [search, activityFilter, userFilter, statusFilter, appliedFromDate, appliedToDate])
-  function exportRecords() {
-  const headers = ['User', 'Activity', 'Description', 'IP Address', 'Date', 'Status']
+  const totalPages = Math.ceil(records.length / RECORDS_PER_PAGE)
 
-  const rows = filteredRecords.map((record) => [
-    record.user,
-    record.activity,
-    record.description,
-    record.ip,
-    record.date,
-    record.status,
-  ])
+  const paginatedRecords = useMemo(() => {
+    const startIndex = (currentPage - 1) * RECORDS_PER_PAGE
 
-  const csvContent = [
-    headers,
-    ...rows,
-  ]
-    .map((row) =>
-      row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(',')
+    return records.slice(
+      startIndex,
+      startIndex + RECORDS_PER_PAGE
     )
-    .join('\n')
+  }, [records, currentPage])
 
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
+  const loginCount = records.filter(
+    (record) => record.action === 'LOGIN'
+  ).length
 
-  link.href = url
-  link.download = 'audit-records.csv'
-  link.click()
+  const staffUpdateCount = records.filter(
+    (record) => record.action === 'UPDATE_STAFF'
+  ).length
 
-  URL.revokeObjectURL(url)
-}
-  
+  function applyFilters(event) {
+    event.preventDefault()
+    setValidationError('')
+
+    if (userId && (!Number.isInteger(Number(userId)) || Number(userId) <= 0)) {
+      setValidationError('Please enter a valid positive User ID.')
+      return
+    }
+
+    if (startDate && endDate && startDate > endDate) {
+      setValidationError('Start Date cannot be later than End Date.')
+      return
+    }
+
+    setCurrentPage(1)
+
+    setAppliedFilters({
+      user_id: userId.trim(),
+      action,
+      start_date: startDate,
+      end_date: endDate,
+    })
+  }
+
   function resetFilters() {
-    setSearch('')
-    setActivityFilter('All Activities')
-    setUserFilter('All Users')
-    setStatusFilter('All Status')
-    setFromDate('')
-    setToDate('')
-    setAppliedFromDate('')
-    setAppliedToDate('')
-}
+    setUserId('')
+    setAction('')
+    setStartDate('')
+    setEndDate('')
+    setValidationError('')
+    setCurrentPage(1)
+    setAppliedFilters({})
+  }
+
+  function exportRecords() {
+    if (records.length === 0) {
+      return
+    }
+
+    const headers = [
+      'Record ID',
+      'User ID',
+      'Action',
+      'Object Type',
+      'Object ID',
+      'Date & Time',
+    ]
+
+    const rows = records.map((record) => [
+      record.id,
+      record.user_id ?? '',
+      record.action,
+      record.object_type ?? '',
+      record.object_id ?? '',
+      record.created_at,
+    ])
+
+    const csvContent = [headers, ...rows]
+      .map((row) =>
+        row
+          .map((value) => `"${String(value ?? '').replace(/"/g, '""')}"`)
+          .join(',')
+      )
+      .join('\n')
+
+    const blob = new Blob(
+      ['\uFEFF' + csvContent],
+      { type: 'text/csv;charset=utf-8;' }
+    )
+
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+
+    link.href = url
+    link.download = 'audit-records.csv'
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+
+    URL.revokeObjectURL(url)
+  }
 
   return (
     <div className="audit-page">
@@ -159,21 +179,22 @@ useEffect(() => {
         </div>
 
         <button
-  className="export-audit-button"
-  type="button"
-  onClick={exportRecords}
->
-  ↓ Export Records
-</button>
+          className="export-audit-button"
+          type="button"
+          onClick={exportRecords}
+          disabled={loading || records.length === 0}
+        >
+          ↓ Export Records
+        </button>
       </div>
 
       <div className="audit-stats-grid">
         <div className="audit-stat-card">
           <div className="audit-stat-icon purple-stat">▤</div>
           <div>
-            <p>Total Activities</p>
-            <h2>2,458</h2>
-            <span>All Time</span>
+            <p>Records Returned</p>
+            <h2>{records.length}</h2>
+            <span>Current filters</span>
           </div>
         </div>
 
@@ -181,26 +202,17 @@ useEffect(() => {
           <div className="audit-stat-icon blue-stat">↗</div>
           <div>
             <p>Login Activities</p>
-            <h2>186</h2>
-            <span>Today</span>
+            <h2>{loginCount}</h2>
+            <span>Current results</span>
           </div>
         </div>
 
         <div className="audit-stat-card">
-          <div className="audit-stat-icon green-stat">♙</div>
+          <div className="audit-stat-icon green-stat">✓</div>
           <div>
-            <p>Staff Actions</p>
-            <h2>42</h2>
-            <span>Today</span>
-          </div>
-        </div>
-
-        <div className="audit-stat-card">
-          <div className="audit-stat-icon red-stat">!</div>
-          <div>
-            <p>Failed Login Attempts</p>
-            <h2>3</h2>
-            <span>Today</span>
+            <p>Staff Updates</p>
+            <h2>{staffUpdateCount}</h2>
+            <span>Current results</span>
           </div>
         </div>
       </div>
@@ -209,94 +221,86 @@ useEffect(() => {
         <div className="audit-section-heading">
           <div>
             <h2>Activity History</h2>
-            <p>Search and filter system activity records.</p>
+            <p>Search and filter recorded system activities.</p>
           </div>
         </div>
 
-        <div className="audit-filter-row">
-          <div className="audit-search-box">
-            <span>⌕</span>
-            <input
-              type="text"
-              placeholder="Search user, description or IP..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
+        <form onSubmit={applyFilters}>
+          <div className="audit-filter-row">
+            <div className="audit-filter-field">
+              <label htmlFor="audit-user-id">User ID</label>
+              <input
+                id="audit-user-id"
+                type="number"
+                min="1"
+                placeholder="Enter user ID"
+                value={userId}
+                onChange={(event) => setUserId(event.target.value)}
+              />
+            </div>
+
+            <div className="audit-filter-field">
+              <label htmlFor="audit-action">Action</label>
+              <select
+                id="audit-action"
+                value={action}
+                onChange={(event) => setAction(event.target.value)}
+              >
+                <option value="">All Actions</option>
+                {ACTION_OPTIONS.map((option) => (
+                  <option key={option} value={option}>
+                    {formatAction(option)}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="audit-filter-field">
+              <label htmlFor="audit-start-date">Start Date</label>
+              <input
+                id="audit-start-date"
+                type="date"
+                value={startDate}
+                onChange={(event) => setStartDate(event.target.value)}
+              />
+            </div>
+
+            <div className="audit-filter-field">
+              <label htmlFor="audit-end-date">End Date</label>
+              <input
+                id="audit-end-date"
+                type="date"
+                value={endDate}
+                onChange={(event) => setEndDate(event.target.value)}
+                min={startDate || undefined}
+              />
+            </div>
           </div>
 
-          <select
-            value={activityFilter}
-            onChange={(e) => setActivityFilter(e.target.value)}
-          >
-            <option>All Activities</option>
-            <option>Login</option>
-            <option>Application</option>
-            <option>Analysis</option>
-            <option>Staff Management</option>
-            <option>Document</option>
-          </select>
+          {validationError && (
+            <p className="audit-validation-message" role="alert">
+              {validationError}
+            </p>
+          )}
 
-          <select
-            value={userFilter}
-            onChange={(e) => setUserFilter(e.target.value)}
-          >
-            <option>All Users</option>
-            <option>Administrator</option>
-            <option>Ahmed Khan</option>
-            <option>Sarah Malik</option>
-            <option>Usman Ali</option>
-          </select>
+          <div className="audit-filter-actions">
+            <button
+              className="audit-reset-button"
+              type="button"
+              onClick={resetFilters}
+            >
+              Reset Filters
+            </button>
 
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-          >
-            <option>All Status</option>
-            <option>Success</option>
-            <option>Failed</option>
-          </select>
-        </div>
-
-        <div className="audit-date-filters">
-  <div>
-    <label>From Date</label>
-    <input
-      type="date"
-      value={fromDate}
-      onChange={(e) => setFromDate(e.target.value)}
-    />
-  </div>
-
-  <div>
-    <label>To Date</label>
-    <input
-      type="date"
-      value={toDate}
-      onChange={(e) => setToDate(e.target.value)}
-    />
-  </div>
-
-  <button
-    type="button"
-    onClick={() => {
-      if (fromDate && toDate && fromDate > toDate) {
-        alert('From Date cannot be later than To Date.')
-        return
-      }
-
-      setAppliedFromDate(fromDate)
-      setAppliedToDate(toDate)
-    }}
-  >
-    Apply Dates
-  </button>
-</div>
-        
-        <div className="audit-filter-actions">
-          <button type="button" onClick={resetFilters}>
-            Reset Filters
-          </button>
-        </div>
+            <button
+              className="audit-apply-button"
+              type="submit"
+              disabled={loading}
+            >
+              Apply Filters
+            </button>
+          </div>
+        </form>
       </section>
 
       <section className="audit-table-card">
@@ -306,102 +310,124 @@ useEffect(() => {
             <p>Detailed history of recorded system activities.</p>
           </div>
 
-          <span className="audit-record-count">2,458 Records</span>
+          <span className="audit-record-count">
+            {records.length} Records
+          </span>
         </div>
 
-        <div className="audit-table-wrapper">
-          <table className="audit-table">
-            <thead>
-              <tr>
-                <th>USER</th>
-                <th>ACTIVITY</th>
-                <th>DESCRIPTION</th>
-                <th>IP ADDRESS</th>
-                <th>DATE & TIME</th>
-                <th>STATUS</th>
-                <th>ACTION</th>
-              </tr>
-            </thead>
+        {loading ? (
+          <div className="audit-message">
+            Loading audit records...
+          </div>
+        ) : error ? (
+          <div className="audit-error-message" role="alert">
+            <strong>Unable to load audit records</strong>
+            <p>{error}</p>
+            <button
+              type="button"
+              onClick={() => setAppliedFilters({ ...appliedFilters })}
+            >
+              Try Again
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="audit-table-wrapper">
+              <table className="audit-table">
+                <thead>
+                  <tr>
+                    <th>RECORD ID</th>
+                    <th>USER ID</th>
+                    <th>ACTION</th>
+                    <th>OBJECT TYPE</th>
+                    <th>OBJECT ID</th>
+                    <th>DATE & TIME</th>
+                  </tr>
+                </thead>
 
-            <tbody>
-              {paginatedRecords.map((record) => (
-                <tr key={record.id}>
-                  <td><strong>{record.user}</strong></td>
+                <tbody>
+                  {paginatedRecords.map((record) => (
+                    <tr key={record.id}>
+                      <td>
+                        <strong>#{record.id}</strong>
+                      </td>
 
-                  <td>
-                    <span className={`activity-badge activity-${record.activity.toLowerCase().replace(' ', '-')}`}>
-                      {record.activity}
-                    </span>
-                  </td>
+                      <td>{record.user_id ?? '—'}</td>
 
-                  <td>{record.description}</td>
-                  <td>{record.ip}</td>
-                  <td>{record.date}</td>
+                      <td>
+                        <span
+                          className={`activity-badge activity-${record.action.toLowerCase().replaceAll('_', '-')}`}
+                        >
+                          {formatAction(record.action)}
+                        </span>
+                      </td>
 
-                  <td>
-                    <span className={`audit-status ${record.status.toLowerCase()}`}>
-                      <span className="status-dot" />
-                      {record.status}
-                    </span>
-                  </td>
+                      <td>{record.object_type ?? '—'}</td>
+                      <td>{record.object_id ?? '—'}</td>
+                      <td>{formatDate(record.created_at)}</td>
+                    </tr>
+                  ))}
 
-                  <td>
+                  {records.length === 0 && (
+                    <tr>
+                      <td colSpan="6" className="audit-empty-state">
+                        No audit records found for the selected filters.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {records.length > 0 && (
+              <div className="audit-table-footer">
+                <p>
+                  Showing {(currentPage - 1) * RECORDS_PER_PAGE + 1}
+                  {' - '}
+                  {Math.min(
+                    currentPage * RECORDS_PER_PAGE,
+                    records.length
+                  )}
+                  {' of '}
+                  {records.length} records
+                </p>
+
+                <div className="audit-pagination">
+                  <button
+                    type="button"
+                    disabled={currentPage === 1}
+                    onClick={() => setCurrentPage((page) => page - 1)}
+                    aria-label="Previous page"
+                  >
+                    ‹
+                  </button>
+
+                  {Array.from({ length: totalPages }, (_, index) => (
                     <button
-                      className="audit-view-button"
-                      title="View record"
-                      onClick={() => alert(record.description)}
+                      type="button"
+                      key={index + 1}
+                      className={
+                        currentPage === index + 1 ? 'active-page' : ''
+                      }
+                      onClick={() => setCurrentPage(index + 1)}
                     >
-                      ⋯
+                      {index + 1}
                     </button>
-                  </td>
-                </tr>
-              ))}
+                  ))}
 
-              {filteredRecords.length === 0 && (
-                <tr>
-                  <td colSpan="7" className="audit-empty-state">
-                    No audit records found.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="audit-table-footer">
-          <p>
-  Showing {filteredRecords.length === 0 ? 0 : (currentPage - 1) * recordsPerPage + 1}
-  {' - '}
-  {Math.min(currentPage * recordsPerPage, filteredRecords.length)}
-  {' of '}
-  {filteredRecords.length} records
-</p>
-          <div className="audit-pagination">
-  <button
-    disabled={currentPage === 1}
-    onClick={() => setCurrentPage(currentPage - 1)}
-  >
-    ‹
-  </button>
-
-  {Array.from({ length: totalPages }, (_, index) => (
-    <button
-      key={index + 1}
-      className={currentPage === index + 1 ? 'active-page' : ''}
-      onClick={() => setCurrentPage(index + 1)}
-    >
-      {index + 1}
-    </button>
-  ))}
-
-  <button
-    disabled={currentPage === totalPages || totalPages === 0}
-    onClick={() => setCurrentPage(currentPage + 1)}
-  >
-    ›
-  </button>
-</div>
-        </div>
+                  <button
+                    type="button"
+                    disabled={currentPage === totalPages}
+                    onClick={() => setCurrentPage((page) => page + 1)}
+                    aria-label="Next page"
+                  >
+                    ›
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
+        )}
       </section>
 
       <div className="audit-information">
@@ -409,6 +435,7 @@ useEffect(() => {
         <p>
           Audit records help maintain accountability and transparency.
           System activities are recorded for security and monitoring purposes.
+          Records are displayed in newest-first order.
         </p>
       </div>
     </div>

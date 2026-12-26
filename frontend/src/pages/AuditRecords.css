@@ -38,9 +38,14 @@
   background: #5149E8;
 }
 
+.export-audit-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .audit-stats-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 17px;
   margin-bottom: 24px;
 }
@@ -81,11 +86,6 @@
 .green-stat {
   background: #E5F8F1;
   color: #209B71;
-}
-
-.red-stat {
-  background: #FFF0F0;
-  color: #E04F5F;
 }
 
 .audit-stat-card p {
@@ -137,72 +137,86 @@
 
 .audit-filter-row {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr 1fr;
-  gap: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
 }
 
-.audit-search-box {
-  height: 42px;
+.audit-filter-field {
   display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 0 12px;
-  border: 1px solid #E0E1E9;
-  border-radius: 7px;
+  flex-direction: column;
+  gap: 7px;
 }
 
-.audit-search-box span {
-  color: #85869A;
-  font-size: 20px;
+.audit-filter-field label {
+  color: #44445A;
+  font-size: 12px;
+  font-weight: 600;
 }
 
-.audit-search-box input {
-  width: 100%;
-  border: none;
-  outline: none;
-  font-size: 11px;
-  color: #30324E;
-}
-
-.audit-search-box input::placeholder {
-  color: #A5A6B4;
-}
-
-.audit-filter-row select {
+.audit-filter-field input,
+.audit-filter-field select {
   width: 100%;
   height: 42px;
+  padding: 0 11px;
   border: 1px solid #E0E1E9;
   border-radius: 7px;
-  padding: 0 10px;
   background: white;
   color: #55566C;
-  font-size: 11px;
+  font-family: inherit;
+  font-size: 12px;
   outline: none;
 }
 
-.audit-filter-row select:focus {
+.audit-filter-field input:focus,
+.audit-filter-field select:focus {
   border-color: #635BFF;
+  box-shadow: 0 0 0 2px rgba(99, 91, 255, 0.1);
 }
 
 .audit-filter-actions {
   display: flex;
   justify-content: flex-end;
-  margin-top: 14px;
+  gap: 10px;
+  margin-top: 20px;
 }
 
 .audit-filter-actions button {
-  background: white;
-  border: 1px solid #DADBE5;
-  color: #635BFF;
   border-radius: 7px;
-  padding: 9px 15px;
-  font-size: 11px;
+  padding: 10px 17px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
 
-.audit-filter-actions button:hover {
+.audit-reset-button {
+  background: white;
+  border: 1px solid #DADBE5;
+  color: #635BFF;
+}
+
+.audit-reset-button:hover {
   background: #F3F2FB;
+}
+
+.audit-apply-button {
+  background: #635BFF;
+  border: 1px solid #635BFF;
+  color: white;
+}
+
+.audit-apply-button:hover {
+  background: #5149E8;
+}
+
+.audit-apply-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.audit-validation-message {
+  color: #D04454;
+  font-size: 12px;
+  margin: 12px 0 0;
 }
 
 .audit-record-count {
@@ -241,7 +255,7 @@
 
 .audit-table td {
   color: #55566C;
-  font-size: 10px;
+  font-size: 11px;
   padding: 16px 12px;
   border-bottom: 1px solid #EEEEF3;
 }
@@ -255,7 +269,7 @@
   display: inline-block;
   padding: 6px 9px;
   border-radius: 5px;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 600;
 }
 
@@ -264,76 +278,47 @@
   color: #635BFF;
 }
 
-.activity-application {
-  background: #E9F3FF;
-  color: #3986D7;
-}
-
-.activity-analysis {
-  background: #E5F8F1;
-  color: #209B71;
-}
-
-.activity-staff-management {
+.activity-update-staff {
   background: #FFF2E5;
   color: #D68A35;
-}
-
-.activity-document {
-  background: #FCEAF4;
-  color: #C65B91;
-}
-
-.audit-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 10px;
-  font-weight: 600;
-}
-
-.status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-}
-
-.audit-status.success {
-  color: #209B71;
-}
-
-.audit-status.success .status-dot {
-  background: #209B71;
-}
-
-.audit-status.failed {
-  color: #E04F5F;
-}
-
-.audit-status.failed .status-dot {
-  background: #E04F5F;
-}
-
-.audit-view-button {
-  width: 29px;
-  height: 29px;
-  border: none;
-  background: transparent;
-  border-radius: 6px;
-  color: #77798D;
-  font-size: 20px;
-  cursor: pointer;
-}
-
-.audit-view-button:hover {
-  background: #F3F2FB;
-  color: #635BFF;
 }
 
 .audit-empty-state {
   text-align: center;
   padding: 35px !important;
   color: #85869A !important;
+}
+
+.audit-message {
+  text-align: center;
+  padding: 40px 15px;
+  color: #77798D;
+  font-size: 13px;
+}
+
+.audit-error-message {
+  text-align: center;
+  padding: 30px 15px;
+  color: #D04454;
+}
+
+.audit-error-message strong {
+  font-size: 14px;
+}
+
+.audit-error-message p {
+  font-size: 12px;
+  margin: 8px 0 15px;
+}
+
+.audit-error-message button {
+  background: #635BFF;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  padding: 9px 16px;
+  font-size: 12px;
+  cursor: pointer;
 }
 
 .audit-table-footer {
@@ -346,7 +331,7 @@
 
 .audit-table-footer p {
   color: #85869A;
-  font-size: 10px;
+  font-size: 11px;
   margin: 0;
 }
 
@@ -357,13 +342,13 @@
 }
 
 .audit-pagination button {
-  min-width: 28px;
-  height: 28px;
+  min-width: 30px;
+  height: 30px;
   border: 1px solid #E5E5ED;
   border-radius: 5px;
   background: white;
   color: #77798D;
-  font-size: 10px;
+  font-size: 11px;
   cursor: pointer;
 }
 
@@ -376,11 +361,6 @@
   background: #635BFF;
   border-color: #635BFF;
   color: white;
-}
-
-.audit-pagination span {
-  color: #85869A;
-  font-size: 12px;
 }
 
 .audit-information {
@@ -409,7 +389,7 @@
   }
 
   .audit-filter-row {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -440,48 +420,8 @@
     align-items: flex-start;
     flex-direction: column;
   }
-}
 
-.audit-date-filters {
-  display: flex;
-  align-items: end;
-  gap: 16px;
-  margin-top: 18px;
-  flex-wrap: wrap;
-}
-
-.audit-date-filters div {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.audit-date-filters label {
-  font-size: 13px;
-  font-weight: 600;
-  color: #44445a;
-}
-
-.audit-date-filters input {
-  padding: 10px 12px;
-  border: 1px solid #dedee8;
-  border-radius: 8px;
-  font-size: 13px;
-  color: #333;
-  background: white;
-}
-
-.audit-date-filters button {
-  padding: 10px 18px;
-  background: #635bff;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.audit-date-filters button:hover {
-  background: #5048e5;
+  .audit-filter-actions {
+    flex-wrap: wrap;
+  }
 }

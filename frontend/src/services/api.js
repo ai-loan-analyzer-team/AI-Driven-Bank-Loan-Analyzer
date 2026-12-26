@@ -16,7 +16,11 @@ export async function apiRequest(path, options = {}) {
   const data = await response.json().catch(() => ({}))
 
   if (!response.ok) {
-    throw new Error(data.detail || 'Something went wrong')
+    const detail = Array.isArray(data.detail)
+      ? data.detail.map((item) => item.msg).join(', ')
+      : data.detail
+
+    throw new Error(detail || 'Something went wrong')
   }
 
   return data
@@ -89,4 +93,30 @@ export function assignRole(user_id, role_id) {
     method: 'POST',
     body: JSON.stringify({ user_id, role_id }),
   })
+}
+
+export function getAuditRecords(filters = {}) {
+  const params = new URLSearchParams()
+
+  if (filters.user_id) {
+    params.set('user_id', filters.user_id)
+  }
+
+  if (filters.action) {
+    params.set('action', filters.action)
+  }
+
+  if (filters.start_date) {
+    params.set('start_date', filters.start_date)
+  }
+
+  if (filters.end_date) {
+    params.set('end_date', filters.end_date)
+  }
+
+  const queryString = params.toString()
+
+  return apiRequest(
+    `/audit-records/${queryString ? `?${queryString}` : ''}`
+  )
 }

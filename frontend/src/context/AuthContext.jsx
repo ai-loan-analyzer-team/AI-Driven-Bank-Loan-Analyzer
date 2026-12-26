@@ -29,7 +29,7 @@ export function AuthProvider({ children }) {
             userPermissions.map((permission) => permission.code)
           )
         }
-      } catch (error) {
+      } catch {
         if (active) {
           setPermissions([])
           localStorage.removeItem('accessToken')
