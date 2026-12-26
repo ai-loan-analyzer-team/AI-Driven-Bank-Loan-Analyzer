@@ -1,3 +1,4 @@
+
 INSERT INTO roles (name, description)
 VALUES
 (
@@ -17,6 +18,11 @@ VALUES
     'View Loan Applications',
     'view_loan_applications',
     'View submitted loan applications'
+),
+(
+    'Create Loan Applications',
+    'create_loan_applications',
+    'Create new loan applications'
 ),
 (
     'Review Documents',
@@ -56,6 +62,7 @@ WHERE
         r.name = 'Loan Officer'
         AND p.code IN (
             'view_loan_applications',
+            'create_loan_applications',
             'review_documents',
             'update_loan_status',
             'view_reports'
