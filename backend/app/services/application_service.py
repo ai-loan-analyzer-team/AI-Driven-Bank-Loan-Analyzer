@@ -8,12 +8,17 @@ from sqlalchemy.orm import Session
 from backend.app.services.activity_service import log_activity
 
 
+def generate_application_number() -> str:
+    """Generate a unique application number."""
+    date_part = datetime.now().strftime("%Y%m%d")
+    unique_part = uuid4().hex[:16].upper()
+
+    return f"APP-{date_part}-{unique_part}"
+
+
 def create_application(db: Session, data, actor_id: int):
     try:
-        application_number = (
-            f"APP-{datetime.now().strftime('%Y%m%d')}-"
-            f"{uuid4().hex[:8].upper()}"
-        )
+        application_number = generate_application_number()
 
         result = db.execute(
             text("""
