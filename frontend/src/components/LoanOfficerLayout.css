@@ -1,0 +1,395 @@
+
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  background: #F3F2FB;
+  font-family: 'Inter', Arial, sans-serif;
+}
+
+/* Sidebar */
+
+.admin-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 30;
+  width: 258px;
+  min-width: 258px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 25px 17px 17px;
+  background: #191A3D;
+  color: white;
+}
+
+.admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 7px 24px;
+}
+
+.admin-bank-logo {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: white;
+  background: #635BFF;
+  border-radius: 10px;
+}
+
+.admin-brand-name strong {
+  display: block;
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 19px;
+}
+
+.sidebar-divider {
+  height: 1px;
+  margin-bottom: 26px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.sidebar-label {
+  padding: 0 12px;
+  margin: 0 0 13px;
+  color: #9295B4;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+}
+
+.admin-navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-nav-link {
+  min-height: 43px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  color: #C9CADB;
+  text-decoration: none;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 500;
+  transition: background 0.2s, color 0.2s;
+}
+
+.admin-nav-link:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: white;
+}
+
+.admin-nav-link.active {
+  background: #635BFF;
+  color: white;
+  font-weight: 600;
+}
+
+.admin-nav-link svg {
+  flex-shrink: 0;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+}
+
+.sidebar-footer {
+  padding: 20px 10px 19px;
+  color: #9295B4;
+  font-size: 10px;
+  line-height: 18px;
+}
+
+.sidebar-footer-line {
+  width: 34px;
+  height: 2px;
+  margin-bottom: 13px;
+  background: #1FC7B6;
+}
+
+.sidebar-footer p {
+  margin: 0;
+}
+
+.sidebar-logout {
+  width: 100%;
+  min-height: 43px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  color: #D0D1DF;
+  background: transparent;
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.sidebar-logout:hover {
+  color: white;
+}
+
+/* Main content */
+
+.admin-main {
+  min-width: 0;
+  min-height: 100vh;
+  width: calc(100% - 258px);
+  margin-left: 258px;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 70px;
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  background: white;
+  border-bottom: 1px solid #E9E9F0;
+}
+
+.admin-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-header h2 {
+  margin: 0;
+  color: #191A3D;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.admin-header-right {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.account-menu-wrapper {
+  position: relative;
+}
+
+.account-menu-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+}
+
+.admin-avatar {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: white;
+  background: #191A3D;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.account-menu-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.account-menu-text strong {
+  color: #303149;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.account-menu-text span {
+  color: #9293A3;
+  font-size: 10px;
+}
+
+.account-menu-trigger > svg {
+  color: #85869A;
+}
+
+.account-dropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 40;
+  width: 190px;
+  padding: 8px;
+  background: white;
+  border: 1px solid #E9E9F0;
+  border-radius: 9px;
+  box-shadow: 0 8px 25px rgba(25, 26, 61, 0.12);
+}
+
+.account-dropdown-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 9px;
+  border-bottom: 1px solid #EEEEF3;
+}
+
+.account-dropdown-info strong {
+  color: #191A3D;
+  font-size: 11px;
+}
+
+.account-dropdown-info span {
+  color: #9293A3;
+  font-size: 10px;
+}
+
+.account-dropdown button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px;
+  color: #D9534F;
+  background: transparent;
+  border: none;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.account-dropdown button:hover {
+  background: #FFF4F3;
+}
+
+.admin-content {
+  flex: 1;
+  min-width: 0;
+  padding: 30px 32px;
+  overflow-x: hidden;
+}
+
+.mobile-menu-button,
+.sidebar-close,
+.sidebar-overlay {
+  display: none;
+}
+
+/* Responsive */
+
+@media (max-width: 1100px) {
+  .admin-sidebar {
+    width: 235px;
+    min-width: 235px;
+  }
+
+  .admin-main {
+    width: calc(100% - 235px);
+    margin-left: 235px;
+  }
+
+  .admin-content {
+    padding: 25px 22px;
+  }
+}
+
+@media (max-width: 750px) {
+  .admin-sidebar {
+    width: 258px;
+    min-width: 258px;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+  }
+
+  .admin-sidebar.mobile-open {
+    transform: translateX(0);
+  }
+
+  .admin-main {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .mobile-menu-button {
+    display: grid;
+    place-items: center;
+    padding: 5px;
+    color: #191A3D;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+  }
+
+  .sidebar-close {
+    display: grid;
+    place-items: center;
+    margin-left: auto;
+    color: white;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+  }
+
+  .sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    display: block;
+    background: rgba(15, 16, 40, 0.45);
+    border: none;
+  }
+
+  .admin-header {
+    padding: 0 17px;
+  }
+
+  .admin-content {
+    padding: 22px 16px;
+  }
+}
+
+@media (max-width: 430px) {
+  .account-menu-text {
+    display: none;
+  }
+
+  .admin-header h2 {
+    font-size: 13px;
+  }
+}
+
+
+/* Loan Officer bank logo - no background tile */
+
+.loan-officer-bank-logo {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: white;
+  background: transparent;
+  border-radius: 0;
+}
