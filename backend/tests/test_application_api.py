@@ -45,6 +45,7 @@ def sample_application():
     }
 
 
+
 def valid_application_payload():
     return {
         "applicant_full_name": "Ali Khan",
@@ -53,15 +54,32 @@ def valid_application_payload():
         "applicant_email": "ali@example.com",
         "applicant_phone": "03001234567",
         "applicant_address": "Lahore, Pakistan",
-        "applicant_employment_status": "Employed",
-        "applicant_occupation": "Engineer",
+        "applicant_employment_status": "Salaried",
         "applicant_employer_name": "ABC Company",
+        "applicant_designation": "Software Engineer",
         "applicant_monthly_income": 150000,
+        "applicant_existing_loan_details": "No existing loans",
+        "applicant_monthly_installments": 0,
         "loan_type": "car",
         "loan_purpose": "Purchase of a personal vehicle",
         "requested_amount": 2500000,
         "loan_term_months": 60,
+        "guarantor": {
+            "full_name": "Ahmed Khan",
+            "cnic": "3520212345672",
+            "date_of_birth": "1990-08-15",
+            "phone": "03001234568",
+            "email": "ahmed@example.com",
+            "address": "Lahore, Pakistan",
+            "employer_name": "XYZ Company",
+            "designation": "Business Manager",
+            "employment_type": "Business Owner",
+            "monthly_income": 200000,
+            "existing_loan_details": "No existing loans",
+            "monthly_installments": 0
+        }
     }
+
 
 
 def make_request(monkeypatch, payload=None, has_permission=True):
@@ -116,32 +134,49 @@ def test_create_application_successfully(monkeypatch):
     )
 
     service_mock.assert_called_once()
-
     assert service_mock.call_args.kwargs["actor_id"] == 13
     assert service_mock.call_args.kwargs["data"].loan_type == "car"
+    assert (
+        service_mock.call_args.kwargs["data"].guarantor.full_name
+        == "Ahmed Khan"
+    )
 
 
 def test_missing_required_field_returns_422(monkeypatch):
     payload = valid_application_payload()
     del payload["applicant_full_name"]
 
-    response, service_mock = make_request(
-        monkeypatch,
-        payload
-    )
+    response, service_mock = make_request(monkeypatch, payload)
 
     assert response.status_code == 422
     service_mock.assert_not_called()
 
 
-def test_invalid_cnic_returns_422(monkeypatch):
+def test_missing_guarantor_returns_422(monkeypatch):
+    payload = valid_application_payload()
+    del payload["guarantor"]
+
+    response, service_mock = make_request(monkeypatch, payload)
+
+    assert response.status_code == 422
+    service_mock.assert_not_called()
+
+
+def test_invalid_applicant_cnic_returns_422(monkeypatch):
     payload = valid_application_payload()
     payload["applicant_cnic"] = "12345"
 
-    response, service_mock = make_request(
-        monkeypatch,
-        payload
-    )
+    response, service_mock = make_request(monkeypatch, payload)
+
+    assert response.status_code == 422
+    service_mock.assert_not_called()
+
+
+def test_invalid_guarantor_cnic_returns_422(monkeypatch):
+    payload = valid_application_payload()
+    payload["guarantor"]["cnic"] = "12345"
+
+    response, service_mock = make_request(monkeypatch, payload)
 
     assert response.status_code == 422
     service_mock.assert_not_called()
@@ -151,13 +186,31 @@ def test_invalid_loan_type_returns_422(monkeypatch):
     payload = valid_application_payload()
     payload["loan_type"] = "education"
 
-    response, service_mock = make_request(
-        monkeypatch,
-        payload
-    )
+    response, service_mock = make_request(monkeypatch, payload)
 
     assert response.status_code == 422
     service_mock.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "loan_type",
+    [
+        "home_purchase",
+        "house_construction",
+        "car",
+        "personal",
+        "startup_business"
+    ]
+)
+def test_all_five_loan_types_are_accepted(monkeypatch, loan_type):
+    payload = valid_application_payload()
+    payload["loan_type"] = loan_type
+
+    response, service_mock = make_request(monkeypatch, payload)
+
+    assert response.status_code == 201
+    service_mock.assert_called_once()
+    assert service_mock.call_args.kwargs["data"].loan_type == loan_type
 
 
 @pytest.mark.parametrize("amount", [0, -1000])
@@ -165,10 +218,7 @@ def test_invalid_requested_amount_returns_422(monkeypatch, amount):
     payload = valid_application_payload()
     payload["requested_amount"] = amount
 
-    response, service_mock = make_request(
-        monkeypatch,
-        payload
-    )
+    response, service_mock = make_request(monkeypatch, payload)
 
     assert response.status_code == 422
     service_mock.assert_not_called()

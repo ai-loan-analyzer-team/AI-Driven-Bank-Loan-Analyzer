@@ -120,3 +120,18 @@ export function getAuditRecords(filters = {}) {
     `/audit-records/${queryString ? `?${queryString}` : ''}`
   )
 }
+
+export function createApplication(application) {
+  return apiRequest('/applications/', {
+    method: 'POST',
+    body: JSON.stringify(application),
+  })
+}
+
+export function getApplications() {
+  return apiRequest('/applications/')
+}
+
+export function getApplicationById(id) {
+  return apiRequest(`/applications/${id}`)
+}
