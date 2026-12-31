@@ -8,11 +8,16 @@ from backend.app.schemas.application import (
     ApplicationCreate,
     ApplicationResponse,
     ApplicationListResponse,
+    StageUpdateRequest,
+    StageResponse,
+    StageDetailResponse,
 )
 from backend.app.services.application_service import (
     create_application,
     get_applications,
     get_application_by_id,
+    get_application_stage,
+    update_application_stage,
 )
 
 
@@ -49,6 +54,58 @@ def get_application_details(
         )
 
     return application
+
+
+@router.get(
+    "/{application_id}/stage",
+    response_model=StageDetailResponse,
+)
+def get_stage(
+    application_id: int,
+    current_user: int = Depends(
+        require_permission("view_loan_applications")
+    ),
+    db: Session = Depends(get_db),
+):
+    stage_info = get_application_stage(db, application_id)
+
+    if not stage_info:
+        raise HTTPException(
+            status_code=404,
+            detail="Application not found",
+        )
+
+    return stage_info
+
+
+@router.patch(
+    "/{application_id}/stage",
+    response_model=StageResponse,
+)
+def change_application_stage(
+    application_id: int,
+    data: StageUpdateRequest,
+    current_user: int = Depends(
+        require_permission("update_loan_status")
+    ),
+    db: Session = Depends(get_db),
+):
+    success, error_type, result = update_application_stage(
+        db=db,
+        application_id=application_id,
+        new_stage=data.stage,
+        actor_id=current_user,
+        notes=data.notes,
+    )
+
+    if not success:
+        status_code = 404 if error_type == "not_found" else 400
+        raise HTTPException(
+            status_code=status_code,
+            detail=result,
+        )
+
+    return result
 
 
 @router.post("/", response_model=ApplicationResponse, status_code=201)

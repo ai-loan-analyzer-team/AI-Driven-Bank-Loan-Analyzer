@@ -20,6 +20,15 @@ EmploymentType = Literal[
     "Retired",
 ]
 
+ProcessingStage = Literal[
+    "draft",
+    "submitted",
+    "document_review",
+    "verification",
+    "under_assessment",
+    "decided",
+]
+
 
 def validate_pakistani_phone(value: str) -> str:
     normalized = re.sub(r"[\s-]", "", value)
@@ -264,3 +273,47 @@ class ApplicationListResponse(BaseModel):
     guarantor_monthly_income: Decimal | None = None
     guarantor_existing_loan_details: str | None = None
     guarantor_monthly_installments: Decimal | None = None
+
+
+class StageUpdateRequest(BaseModel):
+    stage: ProcessingStage
+    notes: str | None = Field(default=None, max_length=1000)
+
+    @field_validator("notes", mode="before")
+    @classmethod
+    def normalize_notes(cls, value):
+        if isinstance(value, str):
+            value = value.strip()
+            return value or None
+        return value
+
+
+class StageHistoryItem(BaseModel):
+    id: int
+    application_id: int
+    stage: ProcessingStage
+    stage_status: str
+    assigned_to: int | None = None
+    notes: str | None = None
+    started_at: datetime | None = None
+    completed_at: datetime | None = None
+    created_at: datetime
+
+
+class StageResponse(BaseModel):
+    application_id: int
+    application_number: str
+    previous_stage: ProcessingStage
+    current_stage: ProcessingStage
+    allowed_next_stages: list[ProcessingStage]
+    application_status: str
+    updated_at: datetime
+
+
+class StageDetailResponse(BaseModel):
+    application_id: int
+    application_number: str
+    current_stage: ProcessingStage
+    allowed_next_stages: list[ProcessingStage]
+    application_status: str
+    history: list[StageHistoryItem]
