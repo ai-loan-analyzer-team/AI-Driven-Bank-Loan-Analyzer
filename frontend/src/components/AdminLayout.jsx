@@ -1,5 +1,11 @@
-
+﻿
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import {
+  LayoutDashboard,
+  Users,
+  ClipboardList,
+  LogOut,
+} from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import './AdminLayout.css'
 
@@ -46,22 +52,22 @@ function AdminLayout() {
         <nav className="admin-navigation">
           {permissions.includes('view_loan_applications') && (
             <NavLink to="/dashboard" className="admin-nav-link">
-              <span className="nav-icon">▦</span>
-              Dashboard
+              <LayoutDashboard size={19} strokeWidth={1.8} />
+              <span>Dashboard</span>
             </NavLink>
           )}
 
           {permissions.includes('manage_staff') && (
             <NavLink to="/staff" className="admin-nav-link">
-              <span className="nav-icon">♙</span>
-              Staff Management
+              <Users size={19} strokeWidth={1.8} />
+              <span>Staff Management</span>
             </NavLink>
           )}
 
           {permissions.includes('view_reports') && (
             <NavLink to="/audit" className="admin-nav-link">
-              <span className="nav-icon">▤</span>
-              Audit Records
+              <ClipboardList size={19} strokeWidth={1.8} />
+              <span>Audit Records</span>
             </NavLink>
           )}
         </nav>
@@ -82,7 +88,7 @@ function AdminLayout() {
             <span className="admin-name">User</span>
 
             <button className="admin-logout" onClick={handleLogout}>
-              Logout <span>↗</span>
+              Logout <LogOut size={14} />
             </button>
           </div>
         </header>

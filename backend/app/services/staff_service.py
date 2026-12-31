@@ -11,8 +11,11 @@ def get_all_staff(db: Session):
         text("""
             SELECT
                 users.id,
+                users.employee_id,
                 users.full_name,
                 users.email,
+                users.phone_number,
+                users.department,
                 users.role_id,
                 roles.name AS role_name,
                 users.is_active
@@ -35,27 +38,65 @@ def create_staff(db: Session, data):
     if not role:
         return False, "Role not found"
 
-    existing = db.execute(
+    existing_email = db.execute(
         text("SELECT id FROM users WHERE email = :email"),
         {"email": data.email}
     ).first()
 
-    if existing:
+    if existing_email:
         return False, "Email already exists"
+
+    existing_employee_id = db.execute(
+        text("SELECT id FROM users WHERE employee_id = :employee_id"),
+        {"employee_id": data.employee_id}
+    ).first()
+
+    if existing_employee_id:
+        return False, "Employee ID already exists"
 
     password_hash = hash_password(data.password)
 
     result = db.execute(
         text("""
-            INSERT INTO users (role_id, full_name, email, password_hash)
-            VALUES (:role_id, :full_name, :email, :password_hash)
-            RETURNING id, full_name, email, role_id, is_active
+            INSERT INTO users (
+                role_id,
+                employee_id,
+                full_name,
+                email,
+                phone_number,
+                department,
+                password_hash,
+                is_active
+            )
+            VALUES (
+                :role_id,
+                :employee_id,
+                :full_name,
+                :email,
+                :phone_number,
+                :department,
+                :password_hash,
+                :is_active
+            )
+            RETURNING
+                id,
+                employee_id,
+                full_name,
+                email,
+                phone_number,
+                department,
+                role_id,
+                is_active
         """),
         {
             "role_id": data.role_id,
+            "employee_id": data.employee_id,
             "full_name": data.full_name,
             "email": data.email,
-            "password_hash": password_hash
+            "phone_number": data.phone_number,
+            "department": data.department,
+            "password_hash": password_hash,
+            "is_active": data.is_active
         }
     ).mappings().first()
 
@@ -65,6 +106,11 @@ def create_staff(db: Session, data):
 
 
 def update_staff(db: Session, user_id: int, data, actor_id: int):
+    # Backward-compatible access to optional fields
+    employee_id = getattr(data, "employee_id", None)
+    phone_number = getattr(data, "phone_number", None)
+    department = getattr(data, "department", None)
+
     user = db.execute(
         text("""
             SELECT id FROM users
@@ -86,35 +132,59 @@ def update_staff(db: Session, user_id: int, data, actor_id: int):
             return False, "Role not found"
 
     if data.email is not None:
-        existing = db.execute(
+        existing_email = db.execute(
             text("""
                 SELECT id FROM users
                 WHERE email = :email AND id != :user_id
             """),
-            {"email": data.email, "user_id": user_id}
+            {
+                "email": data.email,
+                "user_id": user_id
+            }
         ).first()
 
-        if existing:
+        if existing_email:
             return False, "Email already exists"
+
+    if employee_id is not None:
+        existing_employee_id = db.execute(
+            text("""
+                SELECT id FROM users
+                WHERE employee_id = :employee_id
+                AND id != :user_id
+            """),
+            {
+                "employee_id": employee_id,
+                "user_id": user_id
+            }
+        ).first()
+
+        if existing_employee_id:
+            return False, "Employee ID already exists"
 
     db.execute(
         text("""
             UPDATE users
-            SET full_name = COALESCE(:full_name, full_name),
+            SET employee_id = COALESCE(:employee_id, employee_id),
+                full_name = COALESCE(:full_name, full_name),
                 email = COALESCE(:email, email),
+                phone_number = COALESCE(:phone_number, phone_number),
+                department = COALESCE(:department, department),
                 role_id = COALESCE(:role_id, role_id),
                 updated_at = NOW()
             WHERE id = :user_id
         """),
         {
+            "employee_id": employee_id,
             "full_name": data.full_name,
             "email": data.email,
+            "phone_number": phone_number,
+            "department": department,
             "role_id": data.role_id,
             "user_id": user_id
         }
     )
 
-    # Record successful staff update activity
     log_activity(
         db,
         user_id=actor_id,
