@@ -8,6 +8,30 @@ from sqlalchemy.orm import Session
 from backend.app.services.activity_service import log_activity
 
 
+PROCESSING_STAGES = (
+    "draft",
+    "submitted",
+    "document_review",
+    "verification",
+    "under_assessment",
+    "decided",
+)
+
+ALLOWED_STAGE_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "draft": ("submitted",),
+    "submitted": ("document_review",),
+    "document_review": ("verification",),
+    "verification": ("under_assessment",),
+    "under_assessment": ("decided",),
+    "decided": (),
+}
+
+
+def get_allowed_next_stages(current_stage: str) -> list[str]:
+    """Return permitted next forward single-step stages."""
+    return list(ALLOWED_STAGE_TRANSITIONS.get(current_stage, ()))
+
+
 def generate_application_number() -> str:
     """Generate a unique application number."""
     date_part = datetime.now().strftime("%Y%m%d")
@@ -43,7 +67,8 @@ def create_application(db: Session, data, actor_id: int):
                     loan_type,
                     loan_purpose,
                     requested_amount,
-                    loan_term_months
+                    loan_term_months,
+                    current_stage
                 )
                 VALUES (
                     :application_number,
@@ -63,12 +88,14 @@ def create_application(db: Session, data, actor_id: int):
                     :loan_type,
                     :loan_purpose,
                     :requested_amount,
-                    :loan_term_months
+                    :loan_term_months,
+                    :current_stage
                 )
                 RETURNING *
             """),
             {
                 "application_number": application_number,
+                "current_stage": "draft",
                 **applicant_data,
             }
         ).mappings().first()
@@ -123,6 +150,34 @@ def create_application(db: Session, data, actor_id: int):
                 "occupation": None,
                 **guarantor_data,
             }
+        )
+
+        db.execute(
+            text("""
+                INSERT INTO application_stage_history (
+                    application_id,
+                    stage,
+                    stage_status,
+                    assigned_to,
+                    notes,
+                    started_at
+                )
+                VALUES (
+                    :application_id,
+                    :stage,
+                    :stage_status,
+                    :assigned_to,
+                    :notes,
+                    NOW()
+                )
+            """),
+            {
+                "application_id": application["id"],
+                "stage": "draft",
+                "stage_status": "in_progress",
+                "assigned_to": actor_id,
+                "notes": "Application created in draft stage",
+            },
         )
 
         log_activity(
@@ -258,3 +313,230 @@ def get_application_by_id(db: Session, application_id: int):
     ).mappings().first()
 
     return dict(result) if result else None
+
+
+def get_application_stage(db: Session, application_id: int):
+    """Fetch current processing stage, allowed transitions, and stage history."""
+    application = db.execute(
+        text("""
+            SELECT
+                id,
+                application_number,
+                current_stage,
+                application_status
+            FROM loan_applications
+            WHERE id = :application_id
+        """),
+        {"application_id": application_id},
+    ).mappings().first()
+
+    if not application:
+        return None
+
+    history_rows = db.execute(
+        text("""
+            SELECT
+                id,
+                application_id,
+                stage,
+                stage_status,
+                assigned_to,
+                notes,
+                started_at,
+                completed_at,
+                created_at
+            FROM application_stage_history
+            WHERE application_id = :application_id
+            ORDER BY created_at ASC, id ASC
+        """),
+        {"application_id": application_id},
+    ).mappings().all()
+
+    current_stage = application["current_stage"]
+
+    return {
+        "application_id": application["id"],
+        "application_number": application["application_number"],
+        "current_stage": current_stage,
+        "allowed_next_stages": get_allowed_next_stages(current_stage),
+        "application_status": application["application_status"],
+        "history": [dict(row) for row in history_rows],
+    }
+
+
+def update_application_stage(
+    db: Session,
+    application_id: int,
+    new_stage: str,
+    actor_id: int,
+    notes: str | None = None,
+):
+    """Transition an application to the next permitted processing stage.
+
+    Keeps current_stage strictly separate from application_status; reaching
+    'decided' never automatically approves or rejects the application.
+    """
+    try:
+        application = db.execute(
+            text("""
+                SELECT
+                    id,
+                    application_number,
+                    current_stage,
+                    application_status
+                FROM loan_applications
+                WHERE id = :application_id
+                FOR UPDATE
+            """),
+            {"application_id": application_id},
+        ).mappings().first()
+
+        if not application:
+            return False, "not_found", "Application not found"
+
+        current_stage = application["current_stage"]
+
+        if new_stage not in PROCESSING_STAGES:
+            return (
+                False,
+                "invalid_transition",
+                f"Invalid processing stage '{new_stage}'",
+            )
+
+        if current_stage == "decided":
+            return (
+                False,
+                "invalid_transition",
+                "Cannot transition an application that is already decided",
+            )
+
+        if new_stage == current_stage:
+            return (
+                False,
+                "invalid_transition",
+                f"Application is already in stage '{current_stage}'",
+            )
+
+        allowed_next = ALLOWED_STAGE_TRANSITIONS.get(current_stage, ())
+        if new_stage not in allowed_next:
+            return (
+                False,
+                "invalid_transition",
+                f"Invalid stage transition from '{current_stage}' to '{new_stage}'",
+            )
+
+        # Complete the active stage history entry.
+        db.execute(
+            text("""
+                UPDATE application_stage_history
+                SET stage_status = 'completed',
+                    completed_at = NOW()
+                WHERE application_id = :application_id
+                  AND stage_status = 'in_progress'
+            """),
+            {"application_id": application_id},
+        )
+
+        # Record the new stage history entry.
+        if new_stage == "decided":
+            db.execute(
+                text("""
+                    INSERT INTO application_stage_history (
+                        application_id,
+                        stage,
+                        stage_status,
+                        assigned_to,
+                        notes,
+                        started_at,
+                        completed_at
+                    )
+                    VALUES (
+                        :application_id,
+                        :stage,
+                        'completed',
+                        :assigned_to,
+                        :notes,
+                        NOW(),
+                        NOW()
+                    )
+                """),
+                {
+                    "application_id": application_id,
+                    "stage": new_stage,
+                    "assigned_to": actor_id,
+                    "notes": notes,
+                },
+            )
+        else:
+            db.execute(
+                text("""
+                    INSERT INTO application_stage_history (
+                        application_id,
+                        stage,
+                        stage_status,
+                        assigned_to,
+                        notes,
+                        started_at
+                    )
+                    VALUES (
+                        :application_id,
+                        :stage,
+                        'in_progress',
+                        :assigned_to,
+                        :notes,
+                        NOW()
+                    )
+                """),
+                {
+                    "application_id": application_id,
+                    "stage": new_stage,
+                    "assigned_to": actor_id,
+                    "notes": notes,
+                },
+            )
+
+        # Update only current_stage and updated_at; never modify application_status.
+        updated = db.execute(
+            text("""
+                UPDATE loan_applications
+                SET current_stage = :new_stage,
+                    updated_at = NOW()
+                WHERE id = :application_id
+                RETURNING
+                    id,
+                    application_number,
+                    current_stage,
+                    application_status,
+                    updated_at
+            """),
+            {
+                "new_stage": new_stage,
+                "application_id": application_id,
+            },
+        ).mappings().first()
+
+        log_activity(
+            db,
+            user_id=actor_id,
+            action="UPDATE_APPLICATION_STAGE",
+            object_type="LOAN_APPLICATION",
+            object_id=application_id,
+        )
+
+        db.commit()
+
+        return True, None, {
+            "application_id": updated["id"],
+            "application_number": updated["application_number"],
+            "previous_stage": current_stage,
+            "current_stage": updated["current_stage"],
+            "allowed_next_stages": get_allowed_next_stages(
+                updated["current_stage"]
+            ),
+            "application_status": updated["application_status"],
+            "updated_at": updated["updated_at"],
+        }
+
+    except Exception:
+        db.rollback()
+        raise
