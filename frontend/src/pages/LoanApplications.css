@@ -234,7 +234,15 @@
 }
 
 .loan-table-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
   color: #D9534F;
+}
+
+.loan-table-error p {
+  margin: 0;
 }
 
 .loan-table-empty {
