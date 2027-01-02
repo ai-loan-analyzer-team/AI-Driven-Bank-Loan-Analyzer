@@ -29,6 +29,23 @@ ProcessingStage = Literal[
     "decided",
 ]
 
+LoanType = Literal[
+    "home_purchase",
+    "house_construction",
+    "car",
+    "personal",
+    "startup_business",
+]
+
+ApplicationStatus = Literal[
+    "draft",
+    "submitted",
+    "under_review",
+    "approved",
+    "rejected",
+    "withdrawn",
+]
+
 
 def validate_pakistani_phone(value: str) -> str:
     normalized = re.sub(r"[\s-]", "", value)
@@ -152,13 +169,7 @@ class ApplicationCreate(BaseModel):
         default=None, max_length=100
     )
 
-    loan_type: Literal[
-        "home_purchase",
-        "house_construction",
-        "car",
-        "personal",
-        "startup_business",
-    ]
+    loan_type: LoanType
 
     loan_purpose: str = Field(min_length=3)
     requested_amount: Decimal = Field(

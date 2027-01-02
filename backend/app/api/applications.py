@@ -1,5 +1,5 @@
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from backend.app.db.session import get_db
@@ -8,6 +8,8 @@ from backend.app.schemas.application import (
     ApplicationCreate,
     ApplicationResponse,
     ApplicationListResponse,
+    ApplicationStatus,
+    LoanType,
     StageUpdateRequest,
     StageResponse,
     StageDetailResponse,
@@ -29,12 +31,33 @@ router = APIRouter(
 
 @router.get("/", response_model=list[ApplicationListResponse])
 def list_applications(
+    search: str | None = Query(
+        default=None,
+        min_length=1,
+        max_length=150,
+        description="Search by application number, applicant name, or CNIC",
+    ),
+    loan_type: LoanType | None = Query(
+        default=None,
+        description="Filter by loan type",
+    ),
+    status: ApplicationStatus | None = Query(
+        default=None,
+        description="Filter by application status",
+    ),
     current_user: int = Depends(
         require_permission("view_loan_applications")
     ),
     db: Session = Depends(get_db)
 ):
-    return get_applications(db)
+    cleaned_search = search.strip() if search is not None else None
+
+    return get_applications(
+        db=db,
+        search=cleaned_search or None,
+        loan_type=loan_type,
+        application_status=status,
+    )
 
 
 @router.get("/{application_id}", response_model=ApplicationListResponse)

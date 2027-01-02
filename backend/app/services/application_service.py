@@ -197,11 +197,19 @@ def create_application(db: Session, data, actor_id: int):
         raise
 
 
-def get_applications(db: Session):
-    """Fetch applications with their applicant and guarantor details."""
+def get_applications(
+    db: Session,
+    search: str | None = None,
+    loan_type: str | None = None,
+    application_status: str | None = None,
+):
+    """Fetch applications with optional search and filter criteria.
 
-    result = db.execute(
-        text("""
+    Search matches application_number, applicant_full_name, or applicant_cnic
+    (including hyphen/space-stripped CNIC queries). Filters match exact
+    loan_type and application_status values.
+    """
+    query = """
             SELECT
                 la.id,
                 la.application_number,
@@ -248,10 +256,42 @@ def get_applications(db: Session):
 
             LEFT JOIN guarantor_details AS gd
                 ON gd.application_id = la.id
+    """
 
-            ORDER BY la.created_at DESC, la.id DESC
-        """)
-    ).mappings().all()
+    conditions = []
+    params = {}
+
+    if search is not None:
+        cleaned_search = search.strip()
+        if cleaned_search:
+            search_clauses = [
+                "la.application_number ILIKE :search_pattern",
+                "la.applicant_full_name ILIKE :search_pattern",
+                "la.applicant_cnic ILIKE :search_pattern",
+            ]
+            params["search_pattern"] = f"%{cleaned_search}%"
+
+            normalized_cnic = cleaned_search.replace("-", "").replace(" ", "")
+            if normalized_cnic.isdigit() and normalized_cnic != cleaned_search:
+                search_clauses.append("la.applicant_cnic ILIKE :cnic_pattern")
+                params["cnic_pattern"] = f"%{normalized_cnic}%"
+
+            conditions.append("(" + " OR ".join(search_clauses) + ")")
+
+    if loan_type is not None:
+        conditions.append("la.loan_type = :loan_type")
+        params["loan_type"] = loan_type
+
+    if application_status is not None:
+        conditions.append("la.application_status = :application_status")
+        params["application_status"] = application_status
+
+    if conditions:
+        query += " WHERE " + " AND ".join(conditions)
+
+    query += " ORDER BY la.created_at DESC, la.id DESC"
+
+    result = db.execute(text(query), params).mappings().all()
 
     return [dict(row) for row in result]
 
