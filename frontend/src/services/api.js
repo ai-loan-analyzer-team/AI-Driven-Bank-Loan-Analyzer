@@ -128,8 +128,28 @@ export function createApplication(application) {
   })
 }
 
-export function getApplications() {
-  return apiRequest('/applications/')
+export function getApplications(filters = {}, options = {}) {
+  const params = new URLSearchParams()
+
+  const search = filters.search?.trim()
+  if (search) {
+    params.set('search', search)
+  }
+
+  if (filters.loan_type) {
+    params.set('loan_type', filters.loan_type)
+  }
+
+  if (filters.status) {
+    params.set('status', filters.status)
+  }
+
+  const queryString = params.toString()
+
+  return apiRequest(
+    `/applications/${queryString ? `?${queryString}` : ''}`,
+    options
+  )
 }
 
 export function getApplicationById(id) {

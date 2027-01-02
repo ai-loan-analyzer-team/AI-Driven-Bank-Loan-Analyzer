@@ -18,22 +18,30 @@ import {
 } from '../components/PortalUI'
 import './LoanApplications.css'
 
-const loanTypeLabels = {
-  home_purchase: 'Home Purchase',
-  house_construction: 'House Construction',
-  car: 'Car Loan',
-  personal: 'Personal Loan',
-  startup_business: 'Startup Business Loan',
-}
+const LOAN_TYPE_OPTIONS = [
+  { value: 'home_purchase', label: 'Home Purchase' },
+  { value: 'house_construction', label: 'House Construction' },
+  { value: 'car', label: 'Car Loan' },
+  { value: 'personal', label: 'Personal Loan' },
+  { value: 'startup_business', label: 'Startup Business Loan' },
+]
 
-const statusLabels = {
-  draft: 'Draft',
-  submitted: 'Submitted',
-  under_review: 'Under Review',
-  approved: 'Approved',
-  rejected: 'Rejected',
-  withdrawn: 'Withdrawn',
-}
+const STATUS_OPTIONS = [
+  { value: 'draft', label: 'Draft' },
+  { value: 'submitted', label: 'Submitted' },
+  { value: 'under_review', label: 'Under Review' },
+  { value: 'approved', label: 'Approved' },
+  { value: 'rejected', label: 'Rejected' },
+  { value: 'withdrawn', label: 'Withdrawn' },
+]
+
+const loanTypeLabels = Object.fromEntries(
+  LOAN_TYPE_OPTIONS.map((option) => [option.value, option.label])
+)
+
+const statusLabels = Object.fromEntries(
+  STATUS_OPTIONS.map((option) => [option.value, option.label])
+)
 
 function formatCurrency(amount) {
   return `PKR ${Number(amount || 0).toLocaleString('en-PK')}`
@@ -90,29 +98,63 @@ function LoanApplications() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
-  const [loanType, setLoanType] = useState('All Loan Types')
-  const [status, setStatus] = useState('All Statuses')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
+  const [loanType, setLoanType] = useState('')
+  const [status, setStatus] = useState('')
   const [sortOrder, setSortOrder] = useState('newest')
+  const [reloadKey, setReloadKey] = useState(0)
+
+  // Debounce search input so typing does not send duplicate API requests.
+  useEffect(() => {
+    const trimmed = search.trim()
+
+    if (trimmed === debouncedSearch) {
+      return undefined
+    }
+
+    const timer = setTimeout(() => {
+      setDebouncedSearch(trimmed)
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [search, debouncedSearch])
 
   useEffect(() => {
+    const controller = new AbortController()
     let active = true
 
     async function loadApplications() {
+      setLoading(true)
+      setError('')
+
       try {
-        const result = await getApplications()
+        const result = await getApplications(
+          {
+            search: debouncedSearch,
+            loan_type: loanType,
+            status,
+          },
+          { signal: controller.signal }
+        )
 
         if (active) {
-          setApplications(result.map(mapApplication))
-          setError('')
+          setApplications(Array.isArray(result) ? result.map(mapApplication) : [])
         }
-      } catch (error) {
+      } catch (err) {
+        if (err.name === 'AbortError') {
+          return
+        }
+
         if (active) {
           setError(
-            error.message || 'Unable to load applications. Please refresh the page.'
+            err.message || 'Unable to load applications. Please try again.'
           )
+          setApplications([])
         }
       } finally {
-        if (active) setLoading(false)
+        if (active) {
+          setLoading(false)
+        }
       }
     }
 
@@ -120,46 +162,25 @@ function LoanApplications() {
 
     return () => {
       active = false
+      controller.abort()
     }
-  }, [])
+  }, [debouncedSearch, loanType, status, reloadKey])
 
-  const filteredApplications = useMemo(() => {
-    const query = search.trim().toLowerCase()
+  const displayedApplications = useMemo(() => {
+    return [...applications].sort((a, b) => {
+      const dateA = new Date(a.submittedOn || a.createdAt || 0).getTime()
+      const dateB = new Date(b.submittedOn || b.createdAt || 0).getTime()
 
-    return applications
-      .filter((application) => {
-        const name = application.applicant?.fullName || ''
-        const cnic = application.applicant?.cnic || ''
-        const id = application.id || ''
+      return sortOrder === 'newest' ? dateB - dateA : dateA - dateB
+    })
+  }, [applications, sortOrder])
 
-        const matchesSearch =
-          !query ||
-          id.toLowerCase().includes(query) ||
-          name.toLowerCase().includes(query) ||
-          cnic.toLowerCase().includes(query)
-
-        const matchesLoanType =
-          loanType === 'All Loan Types' ||
-          application.loanType === loanType
-
-        const matchesStatus =
-          status === 'All Statuses' ||
-          application.status === status
-
-        return matchesSearch && matchesLoanType && matchesStatus
-      })
-      .sort((a, b) => {
-        const dateA = new Date(a.submittedOn || a.createdAt || 0).getTime()
-        const dateB = new Date(b.submittedOn || b.createdAt || 0).getTime()
-
-        return sortOrder === 'newest' ? dateB - dateA : dateA - dateB
-      })
-  }, [applications, search, loanType, status, sortOrder])
+  const hasActiveFilters = Boolean(search.trim() || loanType || status)
 
   const totalApplications = applications.length
 
   const pendingApplications = applications.filter((application) =>
-    ['Draft', 'Submitted', 'Documents Pending', 'Pending'].includes(application.status)
+    ['Draft', 'Submitted'].includes(application.status)
   ).length
 
   const underReviewApplications = applications.filter(
@@ -168,9 +189,14 @@ function LoanApplications() {
 
   function clearFilters() {
     setSearch('')
-    setLoanType('All Loan Types')
-    setStatus('All Statuses')
+    setDebouncedSearch('')
+    setLoanType('')
+    setStatus('')
     setSortOrder('newest')
+  }
+
+  function retryLoad() {
+    setReloadKey((current) => current + 1)
   }
 
   return (
@@ -235,12 +261,12 @@ function LoanApplications() {
                 value={loanType}
                 onChange={(event) => setLoanType(event.target.value)}
               >
-                <option>All Loan Types</option>
-                <option>Home Purchase</option>
-                <option>House Construction</option>
-                <option>Car Loan</option>
-                <option>Personal Loan</option>
-                <option>Startup Business Loan</option>
+                <option value="">All Loan Types</option>
+                {LOAN_TYPE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -251,16 +277,12 @@ function LoanApplications() {
                 value={status}
                 onChange={(event) => setStatus(event.target.value)}
               >
-                <option>All Statuses</option>
-                <option>Draft</option>
-                <option>Submitted</option>
-                <option>Documents Pending</option>
-                <option>Under Review</option>
-                <option>Assessed</option>
-                <option>Decided</option>
-                <option>Approved</option>
-                <option>Rejected</option>
-                <option>Withdrawn</option>
+                <option value="">All Statuses</option>
+                {STATUS_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -280,8 +302,9 @@ function LoanApplications() {
 
         <div className="loan-filter-summary">
           <span>
-            Showing <strong>{filteredApplications.length}</strong> of{' '}
-            <strong>{totalApplications}</strong> applications
+            Showing <strong>{displayedApplications.length}</strong>{' '}
+            {hasActiveFilters ? 'matching ' : ''}
+            {displayedApplications.length === 1 ? 'application' : 'applications'}
           </span>
 
           <button type="button" onClick={clearFilters}>
@@ -289,11 +312,16 @@ function LoanApplications() {
           </button>
         </div>
 
-        {error ? (
-          <div className="loan-table-message loan-table-error">{error}</div>
-        ) : loading ? (
+        {loading ? (
           <div className="loan-table-message">Loading applications...</div>
-        ) : filteredApplications.length === 0 ? (
+        ) : error ? (
+          <div className="loan-table-message loan-table-error" role="alert">
+            <p>{error}</p>
+            <Button variant="secondary" onClick={retryLoad}>
+              Try Again
+            </Button>
+          </div>
+        ) : displayedApplications.length === 0 ? (
           <div className="loan-table-empty">
             <div className="loan-empty-icon">
               <FileText size={25} />
@@ -322,7 +350,7 @@ function LoanApplications() {
               </thead>
 
               <tbody>
-                {filteredApplications.map((application) => (
+                {displayedApplications.map((application) => (
                   <tr key={application.databaseId}>
                     <td>
                       <button
@@ -379,12 +407,16 @@ function LoanApplications() {
 
         <div className="loan-table-footer">
           <span>
-            {filteredApplications.length}{' '}
-            {filteredApplications.length === 1
+            {displayedApplications.length}{' '}
+            {displayedApplications.length === 1
               ? 'application displayed'
               : 'applications displayed'}
           </span>
-          <span>All available records are shown</span>
+          <span>
+            {hasActiveFilters
+              ? 'Filtered results from server'
+              : 'All available records are shown'}
+          </span>
         </div>
       </Card>
     </div>
